@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Phosphene">
+<meta name="theme-color" content="#0b0814">
+<title>Phosphene</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<!-- First-open safety warning -->
+<section id="gate" class="gate" hidden>
+  <div class="gate-inner">
+    <div class="rings small" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1 class="wordmark">Phosphene</h1>
+    <h2>Read this before any flashing</h2>
+    <p>This app flashes bright light at roughly 3 to 25 times a second. Flashing light in this range can set off seizures in people with photosensitive epilepsy, including people who have never had one before.</p>
+    <ul>
+      <li>Don't use it if you or a close relative have had seizures or epilepsy.</li>
+      <li>Skip it if you get migraines from light, or are pregnant, unwell or have taken something that alters your senses.</li>
+      <li>Stop at once if you feel dizzy, sick, confused, get a headache, twitching, or lose track of where you are.</li>
+      <li>Only use it sitting or lying down somewhere safe. Never while driving or doing anything that needs your attention.</li>
+      <li>Keep it away from children and anyone who hasn't read this.</li>
+    </ul>
+    <p class="dim">Phosphene is a hobby project for relaxation and curiosity. It is not a medical device.</p>
+    <label class="check"><input type="checkbox" id="gateCheck"> <span>I've read this and will stop if anything feels wrong</span></label>
+    <button id="gateGo" class="btn primary" disabled>Continue</button>
+  </div>
+</section>
+
+<main id="home" hidden>
+  <header class="top">
+    <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1 class="wordmark">Phosphene</h1>
+    <p class="tag">light for closed eyes</p>
+  </header>
+
+  <section class="card">
+    <div class="label">Light source</div>
+    <div class="seg" id="modeSeg">
+      <button data-mode="torch">Flashlight</button>
+      <button data-mode="screen">Screen</button>
+    </div>
+    <div id="torchBox">
+      <p class="small" id="torchStatus">Tap Test to check how fast your flashlight can keep up. Safari will ask to use the camera, because the flashlight is part of it.</p>
+      <button class="btn ghost" id="torchTest">Test flashlight (4 seconds)</button>
+    </div>
+    <div id="screenBox" hidden>
+      <p class="small">The whole screen flashes. Turn brightness all the way up and hold the phone a hand's length from your closed eyes.</p>
+      <div class="row">
+        <span class="small">Color</span>
+        <div class="swatches" id="colorSeg">
+          <button data-color="#ffffff" style="--c:#ffffff" aria-label="White"></button>
+          <button data-color="#ffd59a" style="--c:#ffd59a" aria-label="Warm"></button>
+          <button data-color="#ff3b3b" style="--c:#ff3b3b" aria-label="Red"></button>
+          <button data-color="#46b4ff" style="--c:#46b4ff" aria-label="Blue"></button>
+          <button data-color="#b36bff" style="--c:#b36bff" aria-label="Violet"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="label">Journey</div>
+    <div id="journeys" class="journeys"></div>
+
+    <div id="steadyBox" class="sub" hidden>
+      <div class="row"><span>Rate</span><output id="steadyHzOut"></output></div>
+      <input type="range" id="steadyHz" min="3" max="25" step="0.5" value="10">
+      <div class="row"><span>Length</span><output id="steadyMinOut"></output></div>
+      <input type="range" id="steadyMin" min="1" max="30" step="1" value="8">
+    </div>
+    <div id="rampBox" class="sub" hidden>
+      <div class="row"><span>Start</span><output id="rampAOut"></output></div>
+      <input type="range" id="rampA" min="3" max="25" step="0.5" value="12">
+      <div class="row"><span>End</span><output id="rampBOut"></output></div>
+      <input type="range" id="rampB" min="3" max="25" step="0.5" value="7">
+      <div class="row"><span>Length</span><output id="rampMinOut"></output></div>
+      <input type="range" id="rampMin" min="1" max="30" step="1" value="10">
+    </div>
+    <p class="small warn" id="fastWarn" hidden>Above about 15 flashes a second, the flashlight may not keep up. The screen will.</p>
+  </section>
+
+  <section class="card">
+    <div class="label">Sound</div>
+    <div class="seg four" id="soundSeg">
+      <button data-sound="off">Off</button>
+      <button data-sound="pulse">Pulse</button>
+      <button data-sound="binaural">Binaural</button>
+      <button data-sound="hush">Hush</button>
+    </div>
+    <p class="small" id="soundNote"></p>
+    <div class="row"><span>Volume</span><output id="volOut"></output></div>
+    <input type="range" id="vol" min="0" max="100" step="1" value="45">
+  </section>
+
+  <details class="card">
+    <summary class="label">Fine tuning</summary>
+    <div class="row"><span>Flash length</span><output id="dutyOut"></output></div>
+    <input type="range" id="duty" min="20" max="70" step="5" value="50">
+    <p class="small">How much of each beat the light stays on. 50% is an even on and off.</p>
+    <div class="row"><span>Countdown before flashing</span><output id="countOut"></output></div>
+    <input type="range" id="count" min="0" max="10" step="1" value="5">
+  </details>
+
+  <button id="begin" class="btn primary big">Begin</button>
+  <p class="small center dim" id="beginNote"></p>
+
+  <section class="card">
+    <div class="label">Past sessions</div>
+    <div id="history" class="history"><p class="small dim">None yet.</p></div>
+  </section>
+
+  <details class="card">
+    <summary class="label">How to use it</summary>
+    <ol class="how">
+      <li>Sit or lie down somewhere dark and quiet.</li>
+      <li>Close your eyes and face the light. Keep them closed for the whole session.</li>
+      <li>Flashlight: hold the back of the phone about a hand's length away, pointed at your face. Screen: brightness all the way up, screen toward you.</li>
+      <li>Headphones make the sound better. Binaural only works with headphones.</li>
+      <li>Relax and let the patterns come. Tap Stop, or anywhere on a flashing screen, to end.</li>
+    </ol>
+    <button class="btn ghost" id="rereadWarn">Read the safety warning again</button>
+  </details>
+
+  <p class="foot dim">Phosphene · version <span id="ver"></span></p>
+</main>
+
+<!-- Running session -->
+<section id="session" class="session" hidden>
+  <div id="flash" class="flash"></div>
+  <div class="sess-ui" id="sessUI">
+    <div class="sess-top">
+      <div class="sess-name" id="sessName"></div>
+      <div class="sess-time" id="sessTime">0:00</div>
+    </div>
+    <div class="dial">
+      <svg viewBox="0 0 200 200" class="ring"><circle cx="100" cy="100" r="88" class="track"/><circle cx="100" cy="100" r="88" class="prog" id="progRing"/></svg>
+      <div class="dial-mid">
+        <div class="hz" id="sessHz">10.0</div>
+        <div class="hz-unit">flashes a second</div>
+        <div class="actual" id="sessActual"></div>
+      </div>
+    </div>
+    <div class="count" id="countdown" hidden></div>
+    <button class="btn stop" id="stopBtn">Stop</button>
+    <p class="small dim center" id="sessHint"></p>
+  </div>
+</section>
+
+<!-- Summary -->
+<section id="summary" class="sheet" hidden>
+  <div class="sheet-inner">
+    <h2 id="sumTitle">Session done</h2>
+    <dl id="sumList" class="stats"></dl>
+    <p class="small" id="sumNote"></p>
+    <button class="btn primary" id="sumClose">Done</button>
+  </div>
+</section>
+
+<video id="camVideo" playsinline muted autoplay class="cam"></video>
+
+<script src="engine.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
